@@ -19,3 +19,4 @@
   * [Release v1.2](https://github.com/ekiojp/circo/wiki/Demo)
   * [Release v1.4](https://github.com/ekiojp/circo/wiki/Demo_v1.4)
   * [Release v1.4 Using NetMRI](https://github.com/ekiojp/circo/wiki/Demo_NetMRI)
+  * [Release v1.5 Faraday Integration](https://github.com/ekiojp/circo/wiki/Demo_Faraday)
