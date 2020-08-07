@@ -1,8 +1,7 @@
 # Install CIRCO
 ***
 ### Getting into
-* Download [Raspbian Stretch Lite](http://ftp.jaist.ac.jp/pub/raspberrypi/raspbian_lite/images/raspbian_lite-2018-11-15/2018-11-13-raspbian-stretch-lite.zip)
-* SHA256: 47ef1b2501d0e5002675a50b6868074e693f78829822eef64f3878487953234d
+* Download Raspberry Pi OS (tested with 2020-05-27-raspios-buster-lite-armhf)
 * Burn image to SD card (ie, [Balena Etcher](https://www.balena.io/etcher/))
 * Insert SD card and create an empty file called `ssh` in `/boot` partition
 * Connect the Raspberry Pi to your local network via LAN cable
@@ -18,57 +17,51 @@
   * `Finish`
 * Disable IPv6
 ```
-sudo bash -c 'echo "net.ipv6.conf.all.disable_ipv6 = 1" >> /etc/sysctl.conf'
-sudo sed -i 's/-w/-w -4/' /etc/systemd/system/dhcpcd.service.d/wait.conf
+echo "net.ipv6.conf.all.disable_ipv6 = 1" >> /etc/sysctl.conf
+sed -i 's/-w/-w -4/' /etc/systemd/system/dhcpcd.service.d/wait.conf
 ```
 * Change default TTL packets
 ```
-sudo bash -c 'echo "net.ipv4.ip_default_ttl = 255" >> /etc/sysctl.conf'
+echo "net.ipv4.ip_default_ttl = 255" >> /etc/sysctl.conf
 ```
 * Disable unnecessary services
 ```
-sudo systemctl disable systemd-timesyncd avahi-daemon.service triggerhappy
-sudo systemctl stop systemd-timesyncd avahi-daemon.service triggerhappy
+systemctl disable systemd-timesyncd avahi-daemon.service triggerhappy
+systemctl stop systemd-timesyncd avahi-daemon.service triggerhappy
 ```
 * Install packages
 ```
-sudo apt-get install -y python-pip git libffi-dev macchanger tcpdump python-nfqueue libglib2.0-dev cryptsetup
-```
-* Install Scapy > 2.3.3
-```
-git clone https://github.com/secdev/scapy
-cd scapy
-sudo python setup.py install && cd .. && sudo rm -rf scapy
+apt-get install -y python3-pip python3-venv git libffi-dev macchanger tcpdump libglib2.0-dev cryptsetup
 ```
 * Install TwistedSNMP (snmposter dependency)
 ```
 wget http://downloads.sourceforge.net/project/twistedsnmp/twistedsnmp/0.3.13/TwistedSNMP-0.3.13.tar.gz
 tar -xzf TwistedSNMP-0.3.13.tar.gz
 cd TwistedSNMP-0.3.13
-sudo python setup.py install && cd .. && sudo rm -rf TwistedSNMP-0.3.13*
+python setup.py install && cd .. && rm -rf TwistedSNMP-0.3.13*
 ```
 * Install PySNMP-SE (snmposter dependency)
 ```
 wget http://downloads.sourceforge.net/project/twistedsnmp/pysnmp-se/3.5.2/pysnmp-se-3.5.2.tar.gz
 tar -xzf pysnmp-se-3.5.2.tar.gz
 cd pysnmp-se-3.5.2
-sudo python setup.py install && cd .. && sudo rm -rf pysnmp-se-3.5.2*
+python setup.py install && cd .. && rm -rf pysnmp-se-3.5.2*
 ```
 * Install snmposter (forked)
 ```
 git clone https://github.com/ekiojp/snmposter
 cd snmposter
-sudo python setup.py install && cd .. && sudo rm -rf snmposter
+python setup.py install && cd .. && rm -rf snmposter
 ```
 ## Encrypted $HOME
 * Create filesystem (ie, 250Mb size)
 ```
-sudo dd of=/home/pi.enc bs=1 count=0 seek=250M
+dd of=/home/pi.enc bs=1 count=0 seek=250M
 ```
 * LUSK format file and create MASTER passphrase
 ```
-sudo losetup /dev/loop0 /home/pi.enc
-sudo cryptsetup -y luksFormat /dev/loop0
+losetup /dev/loop0 /home/pi.enc
+cryptsetup -y luksFormat /dev/loop0
 WARNING! ======== This will overwrite data on /dev/loop0 irrevocably.
 Are you sure? (Type uppercase yes): YES
 Enter passphrase:
@@ -76,11 +69,11 @@ Verify passphrase:
 ```
 * Create filesystem and mount it
 ```
-sudo cryptsetup luksOpen /dev/loop0 pi-enc
+cryptsetup luksOpen /dev/loop0 pi-enc
 Enter passphrase for /home/pi.enc:
-sudo mkfs.ext4 /dev/mapper/pi-enc
-sudo mkdir /home/pi-enc
-sudo mount -t ext4 /dev/mapper/pi-enc /home/pi-enc
+mkfs.ext4 /dev/mapper/pi-enc
+mkdir /home/pi-enc
+mount -t ext4 /dev/mapper/pi-enc /home/pi-enc
 ```
 * Add extra Bluetooth Key (128bits)
 * Format (hex lowecase) ie, 41ceea0a-3311-4322-9bef-923664d11a08
@@ -92,23 +85,25 @@ sudo cryptsetup luksAddKey /dev/loop0
 cd /home/pi-enc
 git clone https://github.com/ekiojp/circo
 ```
-## CIRCO Python Requirements (grab a coffee)
+## CIRCO Python3 Requirements 
 ```
-cd circo/circo
-sudo pip install -r requirements.txt
+cd circo
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 ```
 ## LUKS Service
 ```
-sudo cp luks.service /etc/systemd/system/
-sudo cp luksmnt.py /home/
-sudo systemctl enable luks.service
-sudo systemctl start luks.service
+cp luks.service /etc/systemd/system/
+cp luksmnt.py /home/
+systemctl enable luks.service
+systemctl start luks.service
 ```
 ## Configure CIRCO
 ### Using onboard wifi for management (testing environment)
 * Add local wireless SSID
 ```
-sudo vi /etc/wpa_supplicant/wpa_supplicant.conf
+vi /etc/wpa_supplicant/wpa_supplicant.conf
 network={
     ssid="YOUR_SSID_HERE"
     psk="YOUR_WIFI_PASSPHRASE_HERE"
@@ -116,65 +111,94 @@ network={
 ```
 * Change SSH listening port from 22 to 2222
 ```
-sudo sed -i 's/#Port 22/Port 2222/' /etc/ssh/sshd_config
-sudo systemctl restart ssh
+sed -i 's/#Port 22/Port 2222/' /etc/ssh/sshd_config
+systemctl restart ssh
 ```
 ### Stop DHCP client for eth0, eth1 and wlan1 (wireless dongle)
 ```
-sudo bash -c 'echo "denyinterfaces eth0" >> /etc/dhcpcd.conf'
-sudo bash -c 'echo "denyinterfaces eth1" >> /etc/dhcpcd.conf'
-sudo bash -c 'echo "denyinterfaces wlan1" >> /etc/dhcpcd.conf'
+echo "denyinterfaces eth0" >> /etc/dhcpcd.conf
+echo "denyinterfaces eth1" >> /etc/dhcpcd.conf
+echo "denyinterfaces wlan1" >> /etc/dhcpcd.conf
 ```
-### Update CIRCO #Config section
+### Update CIRCO config file
 ```
-vi circo.py
+vi env.defaults
 ```
-Look for section below `#Config`
+
+```
+PHRASE='Waaaaa! awesome :)'
+SALT='salgruesa'
+SEED1=1000
+SEED2=5000
+SEED3=8000
+MAGIC=666
+WIFICHAN=10
+SWMAC='00:07:B4:00:FA:DE'
+PHONEMAC='10:8C:CF:75:BB:AA'
+INT='FastEthernet0/3'
+SERIAL='FCW1831C1AA'
+SNPSU='LIT18300QBB'
+SNMPC='public'
+CCHOST='200.200.200.300'
+CCNAME='evil.sub.domain'
+DIRNAME='/home/pi/circo/'
+SSIDROOT='nec-c17c02'
+SSIDALARM='pacman'
+WIFIMAC='98:f1:99:c1:7c:02'
+SNMPTPL='tools/snmpwalk.mib'
+TYPE='switch'
+FM='87.6'
+```
 
 * Change AES `PHRASE` and `SALT`, these need to match `carpa.py` and `jaula_rpz.py` config
 ```
-PHRASE = 'Waaaaa! awesome :)'
-SALT = 'salgruesa'
+PHRASE='Waaaaa! awesome :)'
+SALT='salgruesa'
 ```
 * Define Cisco IP-Phone and Cisco Switch MAC address (use Cisco Vendor OUI 10:8C:CF & 00:8E:73)
 * 00:07:B4:00:FA:DE is a Cisco virtual MAC whitelisted by default normally in NAC
 ```
-phonemac = '10:8C:CF:AA:BB:CC'
-switchmac = '00:07:B4:00:FA:DE'
+PHONEMAC='10:8C:CF:75:BB:AA'
+SWMAC='00:07:B4:00:FA:DE'
 ```
 * Define switchport of our fake switch (depend Cisco platform to emulate)
 ```
-switchport = 'FastEthernet1/0/3'
+INT='FastEthernet1/0/3'
 ```
 * Define Fake Cisco Switch Serial Number and PSU Serial Number
 ```
-serial = 'FCW1831C1AA'
-snpsu = 'LIT18300QBB'
+SERIAL='FCW1831C1AA'
+SNPSU='LIT18300QBB'
 ```
 * Define SNMP community
 ```
-snmpcommunity = 'public'
+SNMPC='public'
 ```
-* Define CARPA public IP
+* Define CARPA IP and `domain/sub-domain` controlled by CARPA (NS Server IP must be CARPA Public IP)
 ```
-cchost = '172.16.2.1'
-```
-* Define `domain/sub-domain` controlled by CARPA (NS Server IP must be CARPA Public IP)
-```
-ccname = 'evil.sub.domain'
+CCHOST='200.200.200.300'
+CCNAME='evil.sub.domain'
 ```
 * Change relative path of CIRCO
 ```
-dirname = '/home/pi-enc/circo/circo/'
+DIRNAME='/home/pi/circo/'
 ```
 * Change Wireless SSID (Exfiltration and Alarm) and channel also MAC of fake wireless router
 ```
-SSIDroot = 'aterm-c17c02'
-SSIDalarm = 'pacman'
-WIFICHANNEL = '10'
-wifimac = '98:f1:99:c1:7c:02'
+SSIDROOT='nex-c17c02'
+SSIDALARM='pacman'
+WIFIMAC='98:f1:99:c1:7c:02'
+```
+* SNMP template file (Cisco 2960)
+```
+SNMPTPL='tools/snmpwalk.mib'
+```
+* Device Type (switch or phone)
+```
+TYPE='switch'
+```
+* FM Frequency 
+```
+FM='87.6'
 ```
 
-## Notes
-* You need a valid snmpwalk of a Cisco Switch to emulate (Cisco 2960 included)
-* Check snmpwalk [Wiki](https://github.com/ekiojp/circo/wiki/SNMP-Walks) for instructions

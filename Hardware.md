@@ -1,5 +1,16 @@
 # Hardware Examples
 
+### Production Example v2
+
+- Raspberry Pi 3B+
+- LAN USB Adapter (10/100)
+- 5V USB charger (using Apple small cube)
+- LDR & 1uF Capacitor
+- Cisco Power Injector (box)
+
+![v2-close](https://circo.cc/img/v2_close.png)
+![v2-open](https://circo.cc/img/v2_open.png)
+
 ### Production Example v1.5 (a)
 
 - Raspberry Pi 3B
