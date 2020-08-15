@@ -15,7 +15,7 @@
   * [Production](https://github.com/ekiojp/circo/wiki/Hardware)
 
 * Demo Videos
-  * [Release v2 - DEF CON 28 / Demo Labs](TBA)
+  * [Release v2 - DEF CON 28 / Demo Labs](https://media.defcon.org/DEF%20CON%2028/DEF%20CON%20Safe%20Mode%20demo%20labs/DEF%20CON%20Safe%20Mode%20-%20Demo%20Labs%20-%20Emilio%20Couto%20-%20CIRCO%20v2.mp4)
   * [Release v1.5 - Code Blue 2019](https://www.youtube.com/watch?v=ngTaMIeSZ2g)
   * [Release v1.5 - DEF CON 27 / Packet Hacking Village](https://www.youtube.com/watch?v=KTZuOK-vlZA)
   * [Release v1.5 - Faraday Integration](https://github.com/ekiojp/circo/wiki/Demo_Faraday)
